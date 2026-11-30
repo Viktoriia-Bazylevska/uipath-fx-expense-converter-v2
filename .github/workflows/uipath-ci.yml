@@ -25,10 +25,10 @@ jobs:
         run: uip rpa build . --nuget-sources-config-path NuGet.config
 
       - name: Pack (no upload)
-        run: uip rpa pack . ./out --package-version 1.0.${{ github.run_number }} --nuget-sources-config-path NuGet.config
+        run: uip rpa pack . ${{ runner.temp }}/out --package-version 1.0.${{ github.run_number }} --nuget-sources-config-path NuGet.config
 
       - name: Keep the package as a build artifact
         uses: actions/upload-artifact@v4
         with:
           name: package
-          path: out/*.nupkg
+          path: ${{ runner.temp }}/out/*.nupkg
