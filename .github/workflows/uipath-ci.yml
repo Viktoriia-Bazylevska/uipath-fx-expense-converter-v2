@@ -1,0 +1,34 @@
+name: UiPath CI
+
+on:
+  push:
+    branches: [ cli-exploration ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest   # Windows project, so a Windows runner is needed
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install UiPath CLI (pinned to 1.207.x)
+        run: npm install -g @uipath/cli@1.207
+
+      - name: Show CLI version
+        run: uip --version
+
+      - name: Quality gate - build and analyze
+        run: uip rpa build .
+
+      - name: Pack (no upload)
+        run: uip rpa pack . ./out --package-version 1.0.${{ github.run_number }}
+
+      - name: Keep the package as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: out/*.nupkg
